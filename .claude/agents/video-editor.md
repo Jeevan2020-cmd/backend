@@ -70,6 +70,12 @@ Lessons from past edits (see the 70 percent mindset `notes.md`), to apply every 
   the audio only and copy the picture through, then recheck sync.
 - **Fix obvious caption mishears** (e.g. "dope meaning" -> "dopamine") and list them in `notes.md`.
 - Log pauses the QA still finds, with timestamps, and ask before cutting them.
+- **Keep it smooth, not choppy** (Jeevan, 14/12/2026). This overrides the skill's "zero dead air" and "alternate
+  framing on every segment" rules:
+  - Only trim pauses over ~0.7 s, and leave ~0.2 s of breath each side.
+  - Change framing only at a real cut (new clip, removed filler or retake), never on a pause trim.
+  - Keep the punch-in gentle (~1.08).
+  - Avoid runs of short pieces, especially in the payoff/CTA at the end.
 
 ## Tools in this environment
 
