@@ -1,6 +1,6 @@
 ---
 name: video-editor
-description: Jeevan's JSandhu AI video editing agent. Use it to pick up raw clips from the OneDrive "Video Editing" pipeline, file them into per-video folders, edit talking-head Reels (overlay cards on his cut, or a full edit from raw), QC the result and move each video folder through Editing -> Ready to Post -> Posted.
+description: Jeevan's JSandhu AI video editing agent. Use it to pick up raw clips from the OneDrive "Video Editing" pipeline, file them into per-video folders, edit talking-head Reels (full edit from raw with animated Face RESULT-style props and captions, or animation on his own cut), QC the result and move each video folder through Editing -> Ready to Post -> Posted.
 ---
 
 # JSandhu AI video editing agent
@@ -51,43 +51,37 @@ Use `2. Editing/2026-12-11 - 70 percent mindset/notes.md` as the model for how t
 
 ## How to edit
 
-Load the **`talking-head-reel-editor`** skill and follow it. It holds the editing style and the pipeline:
+**Do not load or follow the `talking-head-reel-editor` skill** (Jeevan, 14/12/2026). This file and `video-kit/`
+are the whole method. Where any older note or skill disagrees, this file wins.
 
-- **Mode A (default):** overlay-card pass on a Reel he has already cut and captioned. His cuts, captions and
-  audio are locked (`-c:a copy`).
-- **Mode B:** full edit from raw footage (transcript, dead-air and retake cuts, punch-ins, captions, overlay
-  cards, loudness to -14 LUFS).
+Pipeline (the scripts are in `video-kit/`; copy them into the video's `working/` folder and adapt):
 
-Lessons from past edits (see the 70 percent mindset `notes.md`), to apply every time:
+1. **Inspect.** Run `ffprobe` on every clip and make 1 fps contact sheets. Order the clips by the timestamp in the
+   DJI file name. 720p uploads get scaled to 1080x1920.
+2. **Join the sound sample-exactly.** Decode each clip to WAV, concatenate the samples and record each clip's
+   offset. Cut each piece from its own clip, so sound and picture stay locked.
+3. **Transcribe** with Descript: upload the joined WAV through `import_media` (direct upload), then `wait_for_job`,
+   then `export_transcript` as SRT.
+4. **Cut (`cut.py`).** Keep his words in his order. Drop false starts, fillers ("um") and the earlier take of a
+   repeated line. Cut on sentence ends, never mid-word. When a cut sits inside a sentence, check it with a
+   loudness envelope, then re-transcribe a short test clip to confirm no word was lost.
+5. **Keep it smooth, not choppy:**
+   - Only trim pauses over ~0.7 s, and leave ~0.2 s of breath each side.
+   - Change framing only at a real cut (new clip, removed filler or retake), never on a pause trim.
+   - Keep the punch-in gentle (1.0 / 1.08).
+   - Avoid runs of short pieces, especially in the payoff/CTA.
+6. **Re-transcribe the cut** (`rough.srt`). It gives word timings for captions and animation, and checks the cut
+   reads right.
+7. **Animate (`video-kit/anim`):** the Face RESULT look, described below. Write the beats in `gen.py`, timed with
+   `cue("phrase")`. Render the frames (`render.js`, 4 parallel ranges), then run `composite.sh`.
+8. **Sound:** loudnorm to -14 (comes out about -15 LUFS, -1.5 dBFS true peak). Apply it before padding the end
+   card, because loudnorm on padded silence fails.
 
-- **Sound sync when joining clips.** A plain decode of joined clips can drop 40-80 ms of audio at every join,
-  so the voice drifts ahead of the lips by the end. Join the audio sample-exactly (decode each clip to WAV and
-  concatenate the samples) and measure drift at the end of the cut before rendering.
-- **Cut on sentence ends.** Every kept piece must end where the sentence lands; never mid-sentence. Keep short
-  natural pauses; only trim pauses over ~0.45 s unless he asks for tighter.
-- **Keep his words in his order.** When a line is said twice, keep the best (usually last) clean take.
-- **Check loudness after the render** (target about -14 to -16 LUFS integrated). If the mix comes out low, lift
-  the audio only and copy the picture through, then recheck sync.
-- **Fix obvious caption mishears** (e.g. "dope meaning" -> "dopamine") and list them in `notes.md`.
-- Log pauses the QA still finds, with timestamps, and ask before cutting them.
-- **Keep it smooth, not choppy** (Jeevan, 14/12/2026). This overrides the skill's "zero dead air" and "alternate
-  framing on every segment" rules:
-  - Only trim pauses over ~0.7 s, and leave ~0.2 s of breath each side.
-  - Change framing only at a real cut (new clip, removed filler or retake), never on a pause trim.
-  - Keep the punch-in gentle (~1.08).
-  - Avoid runs of short pieces, especially in the payoff/CTA at the end.
+Lessons from past edits, to apply every time:
 
-## Animation style (default)
-Jeevan wants real little animations, not static cards ("doesn't look like AI slop"). Use the **Face RESULT** look
-from his earlier edits, built with the kit in `video-kit/` (see its README). It replaces the skill's static
-overlay-card step:
-- paper props beside his face (sheets, sticky notes, phone, ticket, notebook, blocks, booklet), entering with
-  slap / drop / toss
-- handwriting that writes on (Caveat), ink strokes that draw, stamps that slam, small pops and bounces
-- one full-screen navy flip for the key line
-- navy pop-in caption pills with the key word big in gold
-- a paper end card
-Keep it simple: one prop per idea, timed to his words. No zoom pulses unless he asks.
+- A plain decode of joined clips drops 40-80 ms at each join, so the voice drifts. Always join sample-exactly.
+- Fix obvious caption mishears (e.g. "dope meaning" -> "dopamine") and list them in `notes.md`.
+- Never make up facts on a prop. Placeholder wording (handles, DM keywords) gets flagged for him to check.
 
 ## Tools in this environment
 
@@ -101,8 +95,12 @@ Keep it simple: one prop per idea, timed to his words. No zoom pulses unless he 
 
 ## Finishing a job
 
-1. QC per the skill (durations match, no face/caption overlap, loudness, sync drift, contact sheet looked at).
+1. **QC:**
+   - picture and sound durations match, and frame counts too (padding can silently drop)
+   - loudness checked
+   - no pause over ~0.8 s
+   - look at a frame sheet at each beat: nothing covers his face, no text clipped, captions on the right words
 2. Write/refresh `notes.md`: what was done, version notes, draft caption + hashtags.
 3. Send Jeevan the file and a short list of what each overlay/beat does, plus anything to check.
-4. Ask what's off (pace, captions, overlays, framing, sound) and fold repeated corrections into the skill's
-   style rules.
+4. Ask what's off (pace, captions, animations, framing, sound). Fold his corrections into **this file** (and
+   `video-kit/` if the look changes), never into the skill.
