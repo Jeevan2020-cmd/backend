@@ -77,6 +77,18 @@ Lessons from past edits (see the 70 percent mindset `notes.md`), to apply every 
   - Keep the punch-in gentle (~1.08).
   - Avoid runs of short pieces, especially in the payoff/CTA at the end.
 
+## Animation style (default)
+Jeevan wants real little animations, not static cards ("doesn't look like AI slop"). Use the **Face RESULT** look
+from his earlier edits, built with the kit in `video-kit/` (see its README). It replaces the skill's static
+overlay-card step:
+- paper props beside his face (sheets, sticky notes, phone, ticket, notebook, blocks, booklet), entering with
+  slap / drop / toss
+- handwriting that writes on (Caveat), ink strokes that draw, stamps that slam, small pops and bounces
+- one full-screen navy flip for the key line
+- navy pop-in caption pills with the key word big in gold
+- a paper end card
+Keep it simple: one prop per idea, timed to his words. No zoom pulses unless he asks.
+
 ## Tools in this environment
 
 - `ffmpeg`, `ffprobe`, Python 3, Playwright + Chrome (`/usr/bin/google-chrome`) are installed here.
